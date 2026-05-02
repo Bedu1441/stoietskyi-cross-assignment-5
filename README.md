@@ -144,3 +144,34 @@ Then:
 - navigation integrated with details screen
 - parameters passed between screens
 - screenshots added to README
+
+## API Error Handling and Data Limit
+
+The API request logic is placed in `src/api/api.js`.
+
+The project avoids magic numbers by using a named constant:
+
+```javascript
+const DEFAULT_SESSIONS_LIMIT = 12;
+
+The screen also uses:
+
+const SESSIONS_LIMIT = 12;
+
+The limit is passed into the API function:
+
+fetchSessions(SESSIONS_LIMIT)
+
+The data limiting logic is separated into its own helper:
+
+const limitSessions = (sessions, limit = DEFAULT_SESSIONS_LIMIT) => {
+  return sessions.slice(0, limit);
+};
+
+Error handling was improved:
+
+invalid API response format is checked;
+network/API errors are caught;
+user-friendly error message is displayed;
+retry button allows the user to repeat the request.
+```
