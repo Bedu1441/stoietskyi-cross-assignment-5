@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -8,34 +8,16 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import SessionListCard from '../components/SessionListCard';
-import { fetchSessions } from '../api/api';
-
-const SESSIONS_LIMIT = 12;
+import { useSessions } from '../hooks/useSessions';
+import { API_CONFIG, FLAT_LIST_CONFIG } from '../constants/apiConfig';
 
 const SessionsScreen = ({ navigation }) => {
-  const [sessions, setSessions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [errorText, setErrorText] = useState('');
-
-  useEffect(() => {
-    loadSessions();
-  }, []);
-
-  const loadSessions = async () => {
-    try {
-      setLoading(true);
-      setErrorText('');
-
-      const data = await fetchSessions(SESSIONS_LIMIT);
-      setSessions(data);
-    } catch (error) {
-      setErrorText(
-        error?.message || 'Failed to load sessions. Please try again later.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    sessions,
+    loading,
+    errorText,
+    reloadSessions,
+  } = useSessions(API_CONFIG.DEFAULT_SESSIONS_LIMIT);
 
   const renderSession = ({ item }) => (
     <SessionListCard
@@ -66,8 +48,23 @@ const SessionsScreen = ({ navigation }) => {
         <Text style={styles.errorTitle}>Something went wrong</Text>
         <Text style={styles.errorText}>{errorText}</Text>
 
-        <TouchableOpacity style={styles.retryButton} onPress={loadSessions}>
+        <TouchableOpacity style={styles.retryButton} onPress={reloadSessions}>
           <Text style={styles.retryButtonText}>Try Again</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (sessions.length === 0) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.emptyTitle}>No sessions found</Text>
+        <Text style={styles.infoText}>
+          There are no learning sessions available right now.
+        </Text>
+
+        <TouchableOpacity style={styles.retryButton} onPress={reloadSessions}>
+          <Text style={styles.retryButtonText}>Reload</Text>
         </TouchableOpacity>
       </View>
     );
@@ -77,7 +74,7 @@ const SessionsScreen = ({ navigation }) => {
     <View style={styles.container}>
       <Text style={styles.title}>Explore Sessions</Text>
       <Text style={styles.subtitle}>
-        Data loaded from public REST API. Showing {SESSIONS_LIMIT} sessions.
+        Data loaded from public REST API. Showing {API_CONFIG.DEFAULT_SESSIONS_LIMIT} sessions.
       </Text>
 
       <FlatList
@@ -86,6 +83,10 @@ const SessionsScreen = ({ navigation }) => {
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        initialNumToRender={FLAT_LIST_CONFIG.initialNumToRender}
+        maxToRenderPerBatch={FLAT_LIST_CONFIG.maxToRenderPerBatch}
+        windowSize={FLAT_LIST_CONFIG.windowSize}
+        removeClippedSubviews
       />
     </View>
   );
@@ -123,6 +124,7 @@ const styles = StyleSheet.create({
   infoText: {
     marginTop: 12,
     color: '#6E756F',
+    textAlign: 'center',
   },
   errorTitle: {
     fontSize: 18,
@@ -136,7 +138,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 16,
   },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1F2A24',
+  },
   retryButton: {
+    marginTop: 16,
     backgroundColor: '#2F7A55',
     paddingVertical: 12,
     paddingHorizontal: 18,

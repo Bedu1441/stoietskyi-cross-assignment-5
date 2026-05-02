@@ -1,7 +1,5 @@
 import axios from "axios";
-
-const API_URL = "https://jsonplaceholder.typicode.com/posts";
-const DEFAULT_SESSIONS_LIMIT = 12;
+import { API_CONFIG } from "../constants/apiConfig";
 
 class ApiError extends Error {
   constructor(message) {
@@ -10,13 +8,17 @@ class ApiError extends Error {
   }
 }
 
-const limitSessions = (sessions, limit = DEFAULT_SESSIONS_LIMIT) => {
+const limitSessions = (sessions, limit = API_CONFIG.DEFAULT_SESSIONS_LIMIT) => {
   return sessions.slice(0, limit);
 };
 
-export const fetchSessions = async (limit = DEFAULT_SESSIONS_LIMIT) => {
+export const fetchSessions = async (
+  limit = API_CONFIG.DEFAULT_SESSIONS_LIMIT,
+) => {
   try {
-    const response = await axios.get(API_URL);
+    const response = await axios.get(
+      `${API_CONFIG.BASE_URL}${API_CONFIG.SESSIONS_ENDPOINT}`,
+    );
 
     if (!Array.isArray(response.data)) {
       throw new ApiError("Unexpected API response format.");

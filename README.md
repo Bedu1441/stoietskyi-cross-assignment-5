@@ -175,3 +175,45 @@ network/API errors are caught;
 user-friendly error message is displayed;
 retry button allows the user to repeat the request.
 ```
+
+## Extra Improvements for Mentor Feedback
+
+The project was additionally improved after review feedback.
+
+### 1. Better Edge Case Handling
+
+The app now handles:
+
+- loading state
+- API errors
+- invalid API response format
+- empty API response
+- missing route parameters on the details screen
+
+The user can retry the API request using the **Try Again** button.
+
+### 2. FlatList Optimization
+
+The sessions list was optimized with FlatList performance props:
+
+```javascript
+initialNumToRender={FLAT_LIST_CONFIG.initialNumToRender}
+maxToRenderPerBatch={FLAT_LIST_CONFIG.maxToRenderPerBatch}
+windowSize={FLAT_LIST_CONFIG.windowSize}
+removeClippedSubviews
+
+This improves rendering performance for larger lists.
+
+3. Cleaner Code Structure
+
+API settings and list rendering configuration were moved to constants:
+
+API_CONFIG.DEFAULT_SESSIONS_LIMIT
+FLAT_LIST_CONFIG.initialNumToRender
+
+The API loading logic was separated into a custom hook:
+
+src/hooks/useSessions.js
+
+This keeps SessionsScreen.jsx cleaner and easier to maintain.
+```

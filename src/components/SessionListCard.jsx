@@ -1,13 +1,16 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 
 const SessionListCard = ({ title, body, onPress }) => {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.body} numberOfLines={2}>
-        {body}
-      </Text>
+      <View>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.body} numberOfLines={2}>
+          {body}
+        </Text>
+        <Text style={styles.link}>Tap to open details</Text>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -32,6 +35,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6E756F',
     lineHeight: 20,
+  },
+  link: {
+    marginTop: 10,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#2F7A55',
   },
 });
 
